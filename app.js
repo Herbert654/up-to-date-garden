@@ -8,20 +8,35 @@ const filter = document.querySelector('#plant-filter');
 const message = document.querySelector('#form-message');
 const lastWateredInput = document.querySelector('#last-watered');
 
-const todayLocal = () => {
+function todayLocal() {
   const now = new Date();
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
   return local.toISOString().slice(0, 10);
-};
+}
 
-lastWateredInput.value = todayLocal();
+function isValidDate(value) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const parts = value.split('-').map(Number);
+  const date = new Date(parts[0], parts[1] - 1, parts[2]);
+  return date.getFullYear() === parts[0]
+    && date.getMonth() === parts[1] - 1
+    && date.getDate() === parts[2];
+}
+
+function createId() {
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+    return window.crypto.randomUUID();
+  }
+  return 'plant-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+}
 
 function isValidPlant(plant) {
   return plant && typeof plant.id === 'string'
     && typeof plant.name === 'string'
     && Number.isInteger(plant.wateringDays)
     && plant.wateringDays >= 1
-    && typeof plant.lastWatered === 'string';
+    && plant.wateringDays <= 90
+    && isValidDate(plant.lastWatered);
 }
 
 function loadPlants() {
@@ -39,9 +54,11 @@ let plants = loadPlants();
 function savePlants() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(plants));
+    return true;
   } catch (error) {
     console.error('Não foi possível salvar os dados:', error);
-    message.textContent = 'Não foi possível salvar. Verifique o espaço disponível no navegador.';
+    message.textContent = 'A planta foi adicionada nesta tela, mas o navegador não conseguiu salvar os dados. Confira as permissões de armazenamento.';
+    return false;
   }
 }
 
@@ -111,30 +128,42 @@ function render() {
 
 form.addEventListener('submit', function (event) {
   event.preventDefault();
+  message.textContent = '';
+
   const data = new FormData(form);
   const name = String(data.get('name') || '').trim();
   const wateringDays = Number(data.get('wateringDays'));
   const lastWatered = String(data.get('lastWatered') || '');
 
-  if (!name || !Number.isInteger(wateringDays) || wateringDays < 1
-    || wateringDays > 90 || !/^\d{4}-\d{2}-\d{2}$/.test(lastWatered)) {
-    message.textContent = 'Confira o nome, o intervalo (1 a 90 dias) e a data da última rega.';
+  if (!name) {
+    message.textContent = 'Digite o nome da planta.';
+    document.querySelector('#plant-name').focus();
+    return;
+  }
+  if (!Number.isInteger(wateringDays) || wateringDays < 1 || wateringDays > 90) {
+    message.textContent = 'Informe um intervalo entre 1 e 90 dias.';
+    document.querySelector('#watering-days').focus();
+    return;
+  }
+  if (!isValidDate(lastWatered)) {
+    message.textContent = 'Informe uma data válida para a última rega.';
+    lastWateredInput.focus();
     return;
   }
 
   plants.unshift({
-    id: (crypto.randomUUID && crypto.randomUUID()) || (Date.now() + '-' + Math.random().toString(16).slice(2)),
+    id: createId(),
     name: name,
     type: String(data.get('type') || 'Outras'),
     wateringDays: wateringDays,
     lastWatered: lastWatered
   });
 
-  savePlants();
+  const saved = savePlants();
   form.reset();
   lastWateredInput.value = todayLocal();
   document.querySelector('#watering-days').value = '2';
-  message.textContent = 'Planta adicionada à sua horta!';
+  if (saved) message.textContent = 'Planta adicionada à sua horta!';
   filter.value = 'all';
   render();
 });
@@ -163,4 +192,7 @@ plantList.addEventListener('click', function (event) {
 });
 
 filter.addEventListener('change', render);
+
+form.noValidate = true;
+lastWateredInput.value = todayLocal();
 render();
