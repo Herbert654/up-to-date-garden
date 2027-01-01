@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Organize sua horta, cadastre plantas e acompanhe os dias de rega com o Horta em Dia.">
+  <meta name="theme-color" content="#245b3b">
+  <title>Horta em Dia — cuide da sua horta</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#inicio" aria-label="Horta em Dia, início">
+        <span class="brand-mark" aria-hidden="true">🌱</span>
+        <span>Horta em Dia</span>
+      </a>
+      <span class="header-note">Pequenos cuidados, boas colheitas.</span>
+    </div>
+  </header>
+
+  <main id="inicio" class="container">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">SUA HORTA, MAIS ORGANIZADA</p>
+        <h1>Cuide das suas plantas<br><span>um dia de cada vez.</span></h1>
+        <p class="hero-copy">Cadastre suas plantas e acompanhe a próxima rega. Seus dados ficam salvos neste navegador.</p>
+      </div>
+      <div class="hero-art" aria-hidden="true">🪴</div>
+    </section>
+
+    <section class="summary-grid" aria-label="Resumo da horta">
+      <article class="summary-card"><span class="summary-label">Minhas plantas</span><strong id="total-plants">0</strong></article>
+      <article class="summary-card"><span class="summary-label">Precisam de água</span><strong id="due-plants">0</strong></article>
+      <article class="summary-card"><span class="summary-label">Em dia</span><strong id="healthy-plants">0</strong></article>
+    </section>
+
+    <section class="content-grid">
+      <section class="panel form-panel" aria-labelledby="form-title">
+        <div class="panel-heading">
+          <div><p class="eyebrow">NOVO CADASTRO</p><h2 id="form-title">Adicionar uma planta</h2></div>
+          <span class="heading-icon" aria-hidden="true">＋</span>
+        </div>
+        <form id="plant-form">
+          <label for="plant-name">Nome da planta</label>
+          <input id="plant-name" name="name" type="text" maxlength="50" placeholder="Ex.: manjericão" required>
+
+          <label for="plant-type">Categoria</label>
+          <select id="plant-type" name="type">
+            <option value="Temperos">Temperos</option>
+            <option value="Hortaliças">Hortaliças</option>
+            <option value="Frutas">Frutas</option>
+            <option value="Flores">Flores</option>
+            <option value="Outras">Outras</option>
+          </select>
+
+          <label for="watering-days">Regar a cada quantos dias?</label>
+          <input id="watering-days" name="wateringDays" type="number" min="1" max="90" value="2" required>
+          <p class="field-help">É uma estimativa. Ajuste conforme a espécie, o clima e a umidade do solo.</p>
+
+          <label for="last-watered">Última rega</label>
+          <input id="last-watered" name="lastWatered" type="date" required>
+
+          <button class="button button-primary" type="submit">Adicionar à minha horta</button>
+          <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="panel plants-panel" aria-labelledby="plants-title">
+        <div class="panel-heading plants-heading">
+          <div><p class="eyebrow">ACOMPANHAMENTO</p><h2 id="plants-title">Minha horta</h2></div>
+          <label class="sr-only" for="plant-filter">Filtrar plantas</label>
+          <select id="plant-filter" class="filter-select">
+            <option value="all">Todas</option>
+            <option value="due">Precisam de água</option>
+            <option value="ok">Em dia</option>
+          </select>
+        </div>
+        <div id="plant-list" class="plant-list" aria-live="polite"></div>
+        <div id="empty-state" class="empty-state">
+          <span aria-hidden="true">🌿</span>
+          <h3>Sua horta começa aqui</h3>
+          <p>Adicione sua primeira planta no formulário ao lado para acompanhar os cuidados.</p>
+        </div>
+      </section>
+    </section>
+
+    <aside class="tip-card">
+      <span aria-hidden="true">💧</span>
+      <div><strong>Dica de cuidado</strong><p>Antes de regar, toque a terra com o dedo. A frequência ideal varia com a planta, o tamanho do vaso, o solo e o clima.</p></div>
+    </aside>
+
+    <footer class="site-footer">
+      <p>Feito para ajudar no cuidado diário com a horta.</p>
+      <p>Projeto livre sob licença MIT.</p>
+    </footer>
+  </main>
+</body>
+</html>
